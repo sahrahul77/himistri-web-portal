@@ -744,12 +744,16 @@ export default function AdminControlPanelPage() {
     }
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (!deletingPath) return;
-    remove(ref(rtdb, deletingPath)).then(() => {
+    const targetPath = deletingPath;
+    setDeletingPath(null);
+    try {
+      await remove(ref(rtdb, targetPath));
       setPopupState({ isOpen: true, title: 'Deleted from Firebase', message: 'Item deleted permanently from database.', type: 'info' });
-      setDeletingPath(null);
-    });
+    } catch (err) {
+      setPopupState({ isOpen: true, title: 'Delete Failed', message: err.message, type: 'error' });
+    }
   };
 
   const handleAddCategory = (e) => {

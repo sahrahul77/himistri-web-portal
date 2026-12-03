@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, UserPlus, Trash2, Save, Upload, User, Eye, EyeOff, Star, Layers } from 'lucide-react';
+import { X, UserPlus, Trash2, Save, Upload, User, Eye, EyeOff, Star, Layers, Loader2 } from 'lucide-react';
 import PopupModal from '../PopupModal';
 
 export function AdminModals({
@@ -24,6 +24,7 @@ export function AdminModals({
 }) {
   const [showCreatePwd, setShowCreatePwd] = useState(false);
   const [showEditPwd, setShowEditPwd] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Active Categories List for Editing Service
   const activeCategoriesList = categoriesList || [];
@@ -127,10 +128,16 @@ export function AdminModals({
               </button>
               <button
                 type="button"
-                onClick={handleDeleteConfirm}
-                className="flex-1 py-3 px-4 rounded-xl bg-rose-700 hover:bg-rose-800 text-xs font-extrabold text-white transition shadow-lg"
+                disabled={isDeleting}
+                onClick={async () => {
+                  setIsDeleting(true);
+                  await handleDeleteConfirm();
+                  setIsDeleting(false);
+                }}
+                className="flex-1 py-3 px-4 rounded-xl bg-rose-700 hover:bg-rose-800 text-xs font-extrabold text-white transition shadow-lg flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                Yes, Delete
+                {isDeleting && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isDeleting ? 'Deleting...' : 'Yes, Delete'}
               </button>
             </div>
           </div>

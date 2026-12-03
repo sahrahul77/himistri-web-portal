@@ -452,53 +452,137 @@ export const AdminSliders = ({
             </div>
           ) : (
             <div className="space-y-4">
+              {/* Category Slider Header & Navigation Buttons */}
               <div className="flex justify-between items-center px-1">
-                <span className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
-                  Live Categories in Firebase Database (<span className="text-redPrimary">{categoriesList.length}</span>)
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                  Category <span className="text-redPrimary font-black">{safeCatIdx + 1}</span> of {categoriesList.length}
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium">Click Edit or Delete on any card</span>
+                {categoriesList.length > 1 && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCatSliderIdx((prev) => (prev - 1 + categoriesList.length) % categoriesList.length)}
+                      className="p-2 rounded-xl bg-slate-200 dark:bg-neutral-900 border border-slate-300 dark:border-neutral-800 text-slate-800 dark:text-white hover:border-redPrimary cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <span className="text-xs font-black text-slate-700 dark:text-slate-300">
+                      {safeCatIdx + 1} / {categoriesList.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCatSliderIdx((prev) => (prev + 1) % categoriesList.length)}
+                      className="p-2 rounded-xl bg-slate-200 dark:bg-neutral-900 border border-slate-300 dark:border-neutral-800 text-slate-800 dark:text-white hover:border-redPrimary cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                {categoriesList.map((cat, idx) => (
+              {/* Active Slider Card */}
+              {currentCatObj && (
+                <AnimatePresence mode="wait">
                   <motion.div
-                    key={cat.id || idx}
-                    whileHover={{ y: -4 }}
-                    transition={{ duration: 0.2 }}
-                    className="web-card p-5 bg-white dark:bg-[#1A1A1A] border border-slate-200 dark:border-[#333333] rounded-2xl shadow-lg flex flex-col justify-between items-center text-center gap-3 relative hover:border-redPrimary/60"
+                    key={currentCatObj.id || safeCatIdx}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.25 }}
+                    className="web-card text-center p-6 sm:p-8 bg-white dark:bg-[#1A1A1A] border border-slate-200 dark:border-[#333333] rounded-2xl shadow-xl flex flex-col items-center gap-4 relative max-w-md mx-auto w-full"
                   >
-                    <div className="w-14 h-14 rounded-2xl bg-redPrimary/10 flex items-center justify-center p-2.5 shrink-0 shadow-inner">
-                      <img
-                        src={cat.iconUrl || 'https://cdn-icons-png.flaticon.com/512/3079/3079203.png'}
-                        alt={cat.name}
-                        className="w-full h-full object-contain"
-                        onError={(e) => { e.target.onerror = null; e.target.src = 'https://cdn-icons-png.flaticon.com/512/3079/3079203.png'; }}
-                      />
-                    </div>
+                    <img
+                      src={currentCatObj.iconUrl || 'https://cdn-icons-png.flaticon.com/512/3079/3079203.png'}
+                      alt=""
+                      className="w-16 h-16 object-contain"
+                      onError={(e) => { e.target.onerror = null; e.target.src = 'https://cdn-icons-png.flaticon.com/512/3079/3079203.png'; }}
+                    />
+                    <strong className="text-lg block text-slate-900 dark:text-white font-extrabold">{currentCatObj.name}</strong>
 
-                    <strong className="text-xs sm:text-sm block text-slate-900 dark:text-white font-extrabold line-clamp-2 leading-tight">
-                      {cat.name}
-                    </strong>
-
-                    <div className="flex gap-2 justify-center pt-2 w-full border-t border-slate-100 dark:border-neutral-800">
+                    <div className="flex gap-2 justify-center pt-2 w-full">
                       <button
                         type="button"
-                        onClick={() => setEditingCategory({ ...cat })}
-                        className="bg-blue-600 hover:bg-blue-700 text-white text-[11px] py-2 px-3 rounded-xl font-bold flex-1 shadow-sm transition flex items-center justify-center gap-1 cursor-pointer"
+                        onClick={() => setEditingCategory({ ...currentCatObj })}
+                        className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold flex-1 cursor-pointer transition shadow-sm"
                       >
-                        <Edit className="w-3.5 h-3.5" /> Edit
+                        <Edit className="w-3.5 h-3.5 inline mr-1" /> Edit
                       </button>
                       <button
                         type="button"
-                        onClick={() => setDeletingPath(`categories/${cat.id}`)}
-                        className="bg-rose-700 hover:bg-rose-800 text-white text-[11px] py-2 px-3 rounded-xl font-bold flex-1 shadow-sm transition flex items-center justify-center gap-1 cursor-pointer"
+                        onClick={() => {
+                          const catIdToDelete = currentCatObj.id || currentCatObj.key || safeCatIdx.toString();
+                          setDeletingPath(`categories/${catIdToDelete}`);
+                        }}
+                        className="bg-rose-700 hover:bg-rose-800 text-white text-xs px-4 py-2.5 rounded-xl font-bold flex-1 cursor-pointer transition shadow-sm"
                       >
-                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                        <Trash2 className="w-3.5 h-3.5 inline mr-1" /> Delete
                       </button>
                     </div>
                   </motion.div>
-                ))}
+                </AnimatePresence>
+              )}
+
+              {/* Slider Dots Indicator */}
+              {categoriesList.length > 1 && (
+                <div className="flex justify-center gap-2 pt-2">
+                  {categoriesList.map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setCatSliderIdx(i)}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        safeCatIdx === i ? 'w-8 bg-redPrimary' : 'w-2 bg-slate-300 dark:bg-neutral-700 hover:bg-slate-400'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Quick List Overview Below Slider */}
+              <div className="pt-6 border-t border-slate-200 dark:border-neutral-800 space-y-3">
+                <h4 className="text-xs font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider">
+                  All Active Categories List ({categoriesList.length})
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {categoriesList.map((c, idx) => {
+                    const cKey = c.id || c.key || idx.toString();
+                    return (
+                      <div
+                        key={cKey}
+                        className={`p-3 rounded-xl border flex items-center justify-between gap-2 text-xs font-bold transition ${
+                          safeCatIdx === idx
+                            ? 'border-redPrimary bg-redPrimary/5 text-redPrimary'
+                            : 'border-slate-200 dark:border-neutral-800 bg-white dark:bg-[#1A1A1A] text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 truncate cursor-pointer" onClick={() => setCatSliderIdx(idx)}>
+                          <img src={c.iconUrl || 'https://cdn-icons-png.flaticon.com/512/3079/3079203.png'} className="w-6 h-6 object-contain shrink-0" alt="" />
+                          <span className="truncate">{c.name}</span>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setEditingCategory({ ...c })}
+                            className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-neutral-800 text-blue-600 cursor-pointer"
+                            title="Edit Category"
+                          >
+                            <Edit className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingPath(`categories/${cKey}`)}
+                            className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-neutral-800 text-rose-600 cursor-pointer"
+                            title="Delete Category"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
+
             </div>
           )}
         </div>

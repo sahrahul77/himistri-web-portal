@@ -87,8 +87,9 @@ export default function CategoriesPage() {
       const list = [];
       if (snapshot.exists()) {
         snapshot.forEach((child) => {
-          if (child.val()) {
-            list.push({ id: child.key, ...child.val() });
+          const cat = child.val();
+          if (cat && !cat.isDeleted && cat.status !== 'DELETED') {
+            list.push({ id: child.key, ...cat });
           }
         });
       }

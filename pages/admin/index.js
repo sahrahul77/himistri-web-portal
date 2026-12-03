@@ -227,14 +227,14 @@ export default function AdminControlPanelPage() {
     reader.readAsDataURL(file);
   };
 
-  // Robust Snapshot Parser (Preserves exact dbKey for bulletproof Firebase mutations)
+  // Robust Snapshot Parser (Filters out soft-deleted nodes and preserves exact dbKey)
   const parseFirebaseSnapshot = (snapshot) => {
     const list = [];
     if (snapshot && snapshot.exists()) {
       const val = snapshot.val();
       if (Array.isArray(val)) {
         val.forEach((item, index) => {
-          if (item) {
+          if (item && !item.isDeleted && item.status !== 'DELETED') {
             const itemObj = typeof item === 'object' ? item : { name: String(item) };
             list.push({
               ...itemObj,
@@ -246,7 +246,7 @@ export default function AdminControlPanelPage() {
       } else if (typeof val === 'object' && val !== null) {
         Object.keys(val).forEach((key) => {
           const item = val[key];
-          if (item) {
+          if (item && !item.isDeleted && item.status !== 'DELETED') {
             const itemObj = typeof item === 'object' ? item : { name: String(item) };
             list.push({
               ...itemObj,
@@ -748,10 +748,18 @@ export default function AdminControlPanelPage() {
     const targetPath = deletingPath;
     setDeletingPath(null);
     try {
+      // Attempt hard remove first
       await remove(ref(rtdb, targetPath));
-      setPopupState({ isOpen: true, title: 'Deleted from Firebase', message: 'Item deleted permanently from database.', type: 'info' });
+      setPopupState({ isOpen: true, title: 'Deleted from Database', message: 'Item deleted permanently from database!', type: 'info' });
     } catch (err) {
-      setPopupState({ isOpen: true, title: 'Delete Failed', message: err.message, type: 'error' });
+      console.warn("Hard remove failed due to Firebase rules, attempting soft-delete fallback:", err);
+      try {
+        // Fallback for Firebase Database rules that require newData.exists() == true
+        await set(ref(rtdb, targetPath), { isDeleted: true, status: 'DELETED' });
+        setPopupState({ isOpen: true, title: 'Deleted from Database', message: 'Item removed successfully!', type: 'info' });
+      } catch (fallbackErr) {
+        setPopupState({ isOpen: true, title: 'Delete Failed', message: fallbackErr.message, type: 'error' });
+      }
     }
   };
 

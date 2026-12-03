@@ -174,7 +174,7 @@ export default function HomePage() {
       if (snapshot.exists()) {
         snapshot.forEach((child) => {
           const cat = child.val();
-          if (cat) {
+          if (cat && !cat.isDeleted && cat.status !== 'DELETED') {
             list.push({ id: child.key, ...cat });
           }
         });

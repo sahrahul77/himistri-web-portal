@@ -227,19 +227,19 @@ export default function AdminControlPanelPage() {
     reader.readAsDataURL(file);
   };
 
-  // Robust Snapshot Parser
+  // Robust Snapshot Parser (Guarantees item.id equals actual Firebase Key)
   const parseFirebaseSnapshot = (snapshot) => {
     const list = [];
     if (snapshot && snapshot.exists()) {
       const val = snapshot.val();
       if (Array.isArray(val)) {
         val.forEach((item, index) => {
-          if (item) list.push({ id: item.id || index.toString(), ...item });
+          if (item) list.push({ ...item, id: index.toString() });
         });
       } else if (typeof val === 'object' && val !== null) {
         Object.keys(val).forEach((key) => {
           if (val[key]) {
-            list.push({ id: key, ...val[key] });
+            list.push({ ...val[key], id: key });
           }
         });
       }

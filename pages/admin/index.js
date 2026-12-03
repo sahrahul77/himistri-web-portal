@@ -286,23 +286,23 @@ export default function AdminControlPanelPage() {
         get(ref(rtdb, 'settings/fees'))
       ]);
 
-      if (bSnap.exists()) {
-        const list = parseFirebaseSnapshot(bSnap);
-        list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-        setBookings(list);
-      }
-      if (uSnap.exists()) setUsersList(parseFirebaseSnapshot(uSnap));
-      if (cSnap.exists()) setCategoriesList(parseFirebaseSnapshot(cSnap));
-      if (sSnap.exists()) setServicesList(parseFirebaseSnapshot(sSnap));
-      if (bnrSnap.exists()) setBannersList(parseFirebaseSnapshot(bnrSnap));
-      if (tSnap.exists()) setTestimonialsList(parseFirebaseSnapshot(tSnap));
-      if (fSnap.exists()) setFaqsList(parseFirebaseSnapshot(fSnap));
-      if (nSnap.exists()) {
-        const list = parseFirebaseSnapshot(nSnap);
-        list.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-        setNotificationsList(list);
-      }
-      if (coupSnap.exists()) setCouponsList(parseFirebaseSnapshot(coupSnap));
+      const listB = bSnap.exists() ? parseFirebaseSnapshot(bSnap) : [];
+      listB.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      setBookings(listB);
+
+      setUsersList(uSnap.exists() ? parseFirebaseSnapshot(uSnap) : []);
+      setCategoriesList(cSnap.exists() ? parseFirebaseSnapshot(cSnap) : []);
+      setServicesList(sSnap.exists() ? parseFirebaseSnapshot(sSnap) : []);
+      setBannersList(bnrSnap.exists() ? parseFirebaseSnapshot(bnrSnap) : []);
+      setTestimonialsList(tSnap.exists() ? parseFirebaseSnapshot(tSnap) : []);
+      setFaqsList(fSnap.exists() ? parseFirebaseSnapshot(fSnap) : []);
+
+      const listN = nSnap.exists() ? parseFirebaseSnapshot(nSnap) : [];
+      listN.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+      setNotificationsList(listN);
+
+      setCouponsList(coupSnap.exists() ? parseFirebaseSnapshot(coupSnap) : []);
+      if (feeSnap.exists()) setPlatformFees(feeSnap.val());
       if (feeSnap.exists()) setPlatformFees(feeSnap.val());
 
       setTimeout(() => {
@@ -373,26 +373,12 @@ export default function AdminControlPanelPage() {
 
     const unsubServices = onValue(ref(rtdb, 'services'), (snapshot) => {
       const list = parseFirebaseSnapshot(snapshot);
-      if (!snapshot.exists() || list.length === 0) {
-        DEFAULT_SERVICES.forEach((s) => {
-          set(ref(rtdb, `services/${s.id}`), s);
-        });
-        setServicesList(DEFAULT_SERVICES);
-      } else {
-        setServicesList(list);
-      }
+      setServicesList(list);
     });
 
     const unsubBanners = onValue(ref(rtdb, 'banners'), (snapshot) => {
       const list = parseFirebaseSnapshot(snapshot);
-      if (!snapshot.exists() || list.length === 0) {
-        DEFAULT_BANNERS.forEach((b) => {
-          set(ref(rtdb, `banners/${b.id}`), b);
-        });
-        setBannersList(DEFAULT_BANNERS);
-      } else {
-        setBannersList(list);
-      }
+      setBannersList(list);
     });
 
     const unsubTestimonials = onValue(ref(rtdb, 'testimonials'), (snapshot) => {

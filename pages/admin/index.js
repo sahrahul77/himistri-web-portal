@@ -227,19 +227,32 @@ export default function AdminControlPanelPage() {
     reader.readAsDataURL(file);
   };
 
-  // Robust Snapshot Parser (Guarantees item.id equals actual Firebase Key)
+  // Robust Snapshot Parser (Preserves exact dbKey for bulletproof Firebase mutations)
   const parseFirebaseSnapshot = (snapshot) => {
     const list = [];
     if (snapshot && snapshot.exists()) {
       const val = snapshot.val();
       if (Array.isArray(val)) {
         val.forEach((item, index) => {
-          if (item) list.push({ ...item, id: index.toString() });
+          if (item) {
+            const itemObj = typeof item === 'object' ? item : { name: String(item) };
+            list.push({
+              ...itemObj,
+              id: itemObj.id || index.toString(),
+              dbKey: index.toString()
+            });
+          }
         });
       } else if (typeof val === 'object' && val !== null) {
         Object.keys(val).forEach((key) => {
-          if (val[key]) {
-            list.push({ ...val[key], id: key });
+          const item = val[key];
+          if (item) {
+            const itemObj = typeof item === 'object' ? item : { name: String(item) };
+            list.push({
+              ...itemObj,
+              id: itemObj.id || key,
+              dbKey: key
+            });
           }
         });
       }
@@ -830,7 +843,8 @@ export default function AdminControlPanelPage() {
   const handleSaveCategoryEdit = (e) => {
     e.preventDefault();
     if (!editingCategory) return;
-    update(ref(rtdb, `categories/${editingCategory.id}`), {
+    const catKey = editingCategory.dbKey || editingCategory.id;
+    update(ref(rtdb, `categories/${catKey}`), {
       name: editingCategory.name,
       iconUrl: editingCategory.iconUrl
     }).then(() => {

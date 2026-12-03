@@ -510,7 +510,7 @@ export const AdminSliders = ({
                       <button
                         type="button"
                         onClick={() => {
-                          const catIdToDelete = currentCatObj.id || currentCatObj.key || safeCatIdx.toString();
+                          const catIdToDelete = currentCatObj.dbKey || currentCatObj.id || currentCatObj.key || safeCatIdx.toString();
                           setDeletingPath(`categories/${catIdToDelete}`);
                         }}
                         className="bg-rose-700 hover:bg-rose-800 text-white text-xs px-4 py-2.5 rounded-xl font-bold flex-1 cursor-pointer transition shadow-sm"
@@ -545,7 +545,7 @@ export const AdminSliders = ({
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {categoriesList.map((c, idx) => {
-                    const cKey = c.id || c.key || idx.toString();
+                    const cKey = c.dbKey || c.id || c.key || idx.toString();
                     return (
                       <div
                         key={cKey}

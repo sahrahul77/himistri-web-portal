@@ -445,50 +445,60 @@ export const AdminSliders = ({
           </form>
 
           {categoriesList.length === 0 ? (
-            <p className="text-xs text-slate-500 py-6 text-center">No categories found.</p>
+            <div className="web-card py-16 text-center text-slate-500 border-dashed rounded-2xl bg-white dark:bg-[#1A1A1A] border-slate-200 dark:border-neutral-800 space-y-2">
+              <Layers className="w-12 h-12 text-slate-400 mx-auto opacity-50" />
+              <p className="text-sm font-extrabold text-slate-700 dark:text-slate-300">No categories found in Firebase Database.</p>
+              <p className="text-xs text-slate-400">Use the form above to add your custom workforce categories.</p>
+            </div>
           ) : (
             <div className="space-y-4">
               <div className="flex justify-between items-center px-1">
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  Category <span className="text-redPrimary font-black">{safeCatIdx + 1}</span> of {categoriesList.length}
+                <span className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                  Live Categories in Firebase Database (<span className="text-redPrimary">{categoriesList.length}</span>)
                 </span>
-                {categoriesList.length > 1 && (
-                  <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => setCatSliderIdx((prev) => (prev - 1 + categoriesList.length) % categoriesList.length)} className="p-2 rounded-xl bg-slate-200 dark:bg-neutral-900 border border-slate-300 dark:border-neutral-800 text-slate-800 dark:text-white hover:border-redPrimary"><ChevronLeft className="w-4 h-4" /></button>
-                    <span className="text-xs font-black text-slate-700 dark:text-slate-300">{safeCatIdx + 1} / {categoriesList.length}</span>
-                    <button type="button" onClick={() => setCatSliderIdx((prev) => (prev + 1) % categoriesList.length)} className="p-2 rounded-xl bg-slate-200 dark:bg-neutral-900 border border-slate-300 dark:border-neutral-800 text-slate-800 dark:text-white hover:border-redPrimary"><ChevronRight className="w-4 h-4" /></button>
-                  </div>
-                )}
+                <span className="text-[10px] text-slate-400 font-medium">Click Edit or Delete on any card</span>
               </div>
 
-              {currentCatObj && (
-                <AnimatePresence mode="wait">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                {categoriesList.map((cat, idx) => (
                   <motion.div
-                    key={currentCatObj.id || safeCatIdx}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.25 }}
-                    className="web-card text-center p-6 sm:p-8 bg-white dark:bg-[#1A1A1A] border border-slate-200 dark:border-[#333333] rounded-2xl shadow-xl flex flex-col items-center gap-4 relative max-w-md mx-auto w-full"
+                    key={cat.id || idx}
+                    whileHover={{ y: -4 }}
+                    transition={{ duration: 0.2 }}
+                    className="web-card p-5 bg-white dark:bg-[#1A1A1A] border border-slate-200 dark:border-[#333333] rounded-2xl shadow-lg flex flex-col justify-between items-center text-center gap-3 relative hover:border-redPrimary/60"
                   >
-                    <img src={currentCatObj.iconUrl || 'https://cdn-icons-png.flaticon.com/512/3079/3079203.png'} alt="" className="w-16 h-16 object-contain" />
-                    <strong className="text-lg block text-slate-900 dark:text-white font-extrabold">{currentCatObj.name}</strong>
+                    <div className="w-14 h-14 rounded-2xl bg-redPrimary/10 flex items-center justify-center p-2.5 shrink-0 shadow-inner">
+                      <img
+                        src={cat.iconUrl || 'https://cdn-icons-png.flaticon.com/512/3079/3079203.png'}
+                        alt={cat.name}
+                        className="w-full h-full object-contain"
+                        onError={(e) => { e.target.onerror = null; e.target.src = 'https://cdn-icons-png.flaticon.com/512/3079/3079203.png'; }}
+                      />
+                    </div>
 
-                    <div className="flex gap-2 justify-center pt-2 w-full">
-                      <button onClick={() => setEditingCategory({ ...currentCatObj })} className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2.5 rounded-xl font-bold flex-1">Edit</button>
-                      <button onClick={() => setDeletingPath(`categories/${currentCatObj.id}`)} className="bg-rose-800 hover:bg-rose-900 text-white text-xs px-4 py-2.5 rounded-xl font-bold flex-1">Delete</button>
+                    <strong className="text-xs sm:text-sm block text-slate-900 dark:text-white font-extrabold line-clamp-2 leading-tight">
+                      {cat.name}
+                    </strong>
+
+                    <div className="flex gap-2 justify-center pt-2 w-full border-t border-slate-100 dark:border-neutral-800">
+                      <button
+                        type="button"
+                        onClick={() => setEditingCategory({ ...cat })}
+                        className="bg-blue-600 hover:bg-blue-700 text-white text-[11px] py-2 px-3 rounded-xl font-bold flex-1 shadow-sm transition flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Edit className="w-3.5 h-3.5" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingPath(`categories/${cat.id}`)}
+                        className="bg-rose-700 hover:bg-rose-800 text-white text-[11px] py-2 px-3 rounded-xl font-bold flex-1 shadow-sm transition flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                      </button>
                     </div>
                   </motion.div>
-                </AnimatePresence>
-              )}
-
-              {categoriesList.length > 1 && (
-                <div className="flex justify-center gap-2 pt-2">
-                  {categoriesList.map((_, i) => (
-                    <button key={i} type="button" onClick={() => setCatSliderIdx(i)} className={`h-2 rounded-full transition-all ${safeCatIdx === i ? 'w-8 bg-redPrimary' : 'w-2 bg-slate-300 dark:bg-neutral-700 hover:bg-slate-400'}`} />
-                  ))}
-                </div>
-              )}
+                ))}
+              </div>
             </div>
           )}
         </div>

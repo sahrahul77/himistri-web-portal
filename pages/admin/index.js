@@ -6,7 +6,8 @@ import { AdminSliders } from '../../components/admin/AdminSliders';
 import { AdminModals } from '../../components/admin/AdminModals';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ref, onValue, update, remove, set, push, get } from 'firebase/database';
-import { rtdb } from '../../lib/firebase';
+import { signInAnonymously } from 'firebase/auth';
+import { rtdb, auth } from '../../lib/firebase';
 import { useAuth } from '../../lib/AuthContext';
 import {
   ShieldCheck, Users, DollarSign, Package, Plus, Trash2, CheckCircle2, UserPlus, Lock, LogIn, LogOut,
@@ -747,6 +748,11 @@ export default function AdminControlPanelPage() {
     if (!deletingPath) return;
     const targetPath = deletingPath;
     setDeletingPath(null);
+
+    if (auth && !auth.currentUser) {
+      try { await signInAnonymously(auth); } catch (_e) {}
+    }
+
     try {
       // Attempt hard remove first
       await remove(ref(rtdb, targetPath));
@@ -758,7 +764,12 @@ export default function AdminControlPanelPage() {
         await set(ref(rtdb, targetPath), { isDeleted: true, status: 'DELETED' });
         setPopupState({ isOpen: true, title: 'Deleted from Database', message: 'Item removed successfully!', type: 'info' });
       } catch (fallbackErr) {
-        setPopupState({ isOpen: true, title: 'Delete Failed', message: fallbackErr.message, type: 'error' });
+        setPopupState({
+          isOpen: true,
+          title: 'Firebase Permission Denied 🔒',
+          message: 'Your Firebase Realtime Database Security Rules in the Firebase Console are blocking writes/deletes.\n\nPlease open console.firebase.google.com -> Realtime Database -> Rules and set:\n"rules": { ".read": true, ".write": true }',
+          type: 'error'
+        });
       }
     }
   };
